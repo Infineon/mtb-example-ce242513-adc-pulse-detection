@@ -7,7 +7,7 @@
 * Related Document: See README.md
 *
 *
-*******************************************************************************
+********************************************************************************
 * (c) 2026, Infineon Technologies AG, or an affiliate of Infineon
 * Technologies AG. All rights reserved.
 * This software, associated documentation and materials ("Software") is
@@ -35,7 +35,7 @@
 * explicitly approved by Infineon, the Software may not be used in any
 * application where a failure of the Product or any consequences of the use
 * thereof can reasonably be expected to result in personal injury.
-*******************************************************************************/
+********************************************************************************/
 
 /*******************************************************************************
 * Header Files
@@ -53,9 +53,6 @@ static mtb_hal_uart_t               UART_hal_obj;           /** Debug UART HAL o
 *******************************************************************************/
 /* ADC interrupt priority */
 #define IRQ_PRIORITY         2
-
-/* Shift value for CPU IRQ number ('intSrc' of cy_stc_sysint_t consists of CPU IRQ number and system IRQ number) */
-#define CPU_IRQ_NUMBER_SHIFT 16
 
 /* ADC Pulse Detection positive reload values */
 #define POSITIVE_RELOAD_4    4
@@ -164,9 +161,10 @@ static void configureAdcPulseDetectionMode(cy_en_sar2_post_processing_mode_t pro
     /* Set up the interrupt processing for ADC */
     cy_stc_sysint_t irqCfg =
     {
-        .intrSrc = ((NvicMux3_IRQn << CPU_IRQ_NUMBER_SHIFT) | SARADC_PulseDetectionChannel_IRQ),
+        .intrSrc = ((cy_sysint_int_src_t)((NvicMux3_IRQn << CY_SYSINT_INTRSRC_MUXIRQ_SHIFT) | SARADC_PulseDetectionChannel_IRQ)),
         .intrPriority = IRQ_PRIORITY,
     };
+
     if (Cy_SysInt_Init(&irqCfg, &handleAdcIrq) != CY_SYSINT_SUCCESS)
     {
         CY_ASSERT(0);
